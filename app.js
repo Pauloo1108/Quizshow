@@ -18,7 +18,6 @@
     { category: "Wissenschaft", text: "Welches Teilchen trägt eine negative elektrische Ladung?", answers: ["Proton", "Neutron", "Positron", "Elektron"], correct: 3 },
     { category: "Weltgeschichte", text: "Welche antike Stadt wurde beim Ausbruch des Vesuvs im Jahr 79 n. Chr. verschüttet?", answers: ["Pompeji", "Sparta", "Troja", "Delphi"], correct: 0 }
   ];
-  const prizes = ["100 €", "200 €", "300 €", "500 €", "1.000 €", "2.000 €", "4.000 €", "8.000 €", "16.000 €", "32.000 €", "64.000 €", "125.000 €", "250.000 €", "500.000 €", "1.000.000 €"];
   const letters = ["A", "B", "C", "D"];
   const storageKey = "quizshow-game-state-v1";
   const channel = "BroadcastChannel" in window ? new BroadcastChannel("quizshow-live-v1") : null;
@@ -192,22 +191,6 @@
     return item;
   }
 
-  function renderLadder(elementId) {
-    const list = document.getElementById(elementId);
-    if (!list) return;
-    list.replaceChildren();
-    prizes.forEach((prize, index) => {
-      const rung = document.createElement("li");
-      rung.className = "prize-rung" + (index === state.current ? " is-current" : "") + ([4, 9].includes(index) ? " is-milestone" : "");
-      const number = document.createElement("span");
-      number.textContent = String(index + 1).padStart(2, "0");
-      const amount = document.createElement("span");
-      amount.textContent = prize;
-      rung.append(number, amount);
-      list.append(rung);
-    });
-  }
-
   function renderController() {
     const question = questions[state.current];
     document.getElementById("question-number").textContent = "FRAGE " + (state.current + 1) + " VON " + questions.length;
@@ -286,7 +269,6 @@
       dot.addEventListener("click", () => setCurrent(index));
       dots.append(dot);
     });
-    renderLadder("prize-ladder");
   }
 
   function renderDisplay() {
