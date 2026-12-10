@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d24">
+  <title>Quizshow – Controller</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body class="controller-page" data-page="controller">
+  <header class="topbar">
+    <a class="wordmark" href="index.html"><span class="wordmark-icon">Q</span> QUIZSHOW</a>
+    <div class="topbar-right">
+      <span class="connection" aria-live="polite"><i></i> Verbinde mit Spieleserver …</span>
+      <a class="display-link" href="display.html" target="_blank" rel="noopener">Zuschaueransicht ↗</a>
+    </div>
+  </header>
+
+  <main class="controller-layout">
+    <section class="control-main">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SPIELLEITUNG</p>
+          <h1>Quiz-Controller</h1>
+        </div>
+        <button class="button button-quiet" id="reset-game" type="button">Spiel zurücksetzen</button>
+      </div>
+
+      <div class="question-card">
+        <div class="question-meta">
+          <span id="question-number">FRAGE 1 VON 15</span>
+          <span class="category-pill" id="question-category">Allgemeinwissen</span>
+        </div>
+        <h2 id="question-text"></h2>
+        <div class="controller-answers" id="controller-answers" aria-label="Antwort auswählen"></div>
+        <div class="answer-status" id="answer-status" aria-live="polite"></div>
+        <div class="controller-actions">
+          <button class="button button-secondary" id="clear-answer" type="button">Antwort zurücknehmen</button>
+          <button class="button button-primary" id="reveal-answer" type="button">Richtige Antwort zeigen</button>
+        </div>
+      </div>
+
+      <nav class="question-navigation" aria-label="Fragennavigation">
+        <button class="button button-quiet" id="previous-question" type="button">← Zurück</button>
+        <div class="question-dots" id="question-dots"></div>
+        <button class="button button-quiet" id="next-question" type="button">Weiter →</button>
+      </nav>
+      <p class="controller-note">Klicke eine Antwort an, um sie für die Kandidatin oder den Kandidaten zu protokollieren. Mit „Richtige Antwort zeigen“ wird sie auch auf der Zuschaueransicht aufgelöst.</p>
+    </section>
+
+    <aside class="prize-sidebar">
+      <div class="prize-heading">
+        <p class="eyebrow">DER GEWINN</p>
+        <h2>Stufenleiter</h2>
+      </div>
+      <ol class="prize-ladder" id="prize-ladder" aria-label="Gewinnstufen"></ol>
+      <div class="safety-nets">
+        <span><b>●</b> Sicherheitsstufe <strong>1.000 €</strong></span>
+        <span><b>●</b> Sicherheitsstufe <strong>32.000 €</strong></span>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>

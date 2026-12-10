@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d24">
+  <title>Quizshow – Zuschaueransicht</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body class="display-page" data-page="display">
+  <main class="show-screen">
+    <header class="show-header">
+      <a class="wordmark" href="index.html"><span class="wordmark-icon">Q</span> QUIZSHOW</a>
+      <div class="show-progress" id="show-progress">FRAGE 1 <span>／</span> 15</div>
+      <div class="show-prize" id="show-prize">100 €</div>
+    </header>
+
+    <div class="show-content">
+      <div class="show-orb orb-one" aria-hidden="true"></div>
+      <div class="show-orb orb-two" aria-hidden="true"></div>
+      <div class="show-stage">
+        <div class="stage-label"><span class="live-dot"></span><span id="show-category">ALLGEMEINWISSEN</span></div>
+        <section class="show-question" aria-live="polite">
+          <p id="show-question-text"></p>
+        </section>
+        <section class="show-answers" id="show-answers" aria-label="Antwortmöglichkeiten"></section>
+        <p class="show-message" id="show-message" aria-live="polite">Die Kandidatin oder der Kandidat überlegt …</p>
+      </div>
+      <aside class="show-ladder" aria-label="Gewinnstufen">
+        <p class="eyebrow">GEWINNLEITER</p>
+        <ol id="show-ladder"></ol>
+      </aside>
+    </div>
+    <footer class="show-footer"><span>WISSEN. SPANNUNG. GLÜCK.</span><span>Die große Quizshow</span></footer>
+  </main>
+</body>
+</html>
