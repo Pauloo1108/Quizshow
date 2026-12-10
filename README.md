@@ -1,0 +1,23 @@
+# Quizshow
+
+## Render (Free-Testbetrieb)
+
+Das Projekt ist eine PHP-Webanwendung. Auf Render wird sie deshalb als Docker-Web-Service ausgeführt.
+
+1. In Render **New > Web Service** auswählen und das GitHub-Repository `Pauloo1108/Quizshow`, Branch `main`, verbinden.
+2. Als Runtime **Docker** auswählen. Dockerfile und Build-Kontext liegen im Repository-Root: `./Dockerfile` und `.`.
+3. **Docker Command** leer lassen. Build- und Startbefehl stehen im Dockerfile.
+4. Unter **Advanced** den Health-Check-Pfad auf `/state.php` setzen.
+5. Den **Free**-Plan wählen. Für diesen Plan kein Persistent Disk hinzufügen.
+6. Deploy starten. Die automatische Bereitstellung bei neuen Commits kann aktiviert bleiben.
+
+Es ist keine zusätzliche Umgebungsvariable nötig. Das Dockerfile verwendet `PORT` von Render und speichert den Spielstand temporär unter `/tmp/quizshow-data`.
+
+Nach dem Deploy dieselbe Render-Adresse für beide Ansichten verwenden:
+
+- Controller: `https://<service-name>.onrender.com/controller.html`
+- OBS-Browserquelle: `https://<service-name>.onrender.com/display.html`
+
+Zum Prüfen der Serververbindung muss `https://<service-name>.onrender.com/state.php` eine JSON-Antwort liefern.
+
+**Free-Einschränkung:** Free-Web-Services können nach 15 Minuten ohne eingehenden Traffic herunterfahren. Änderungen am lokalen Dateisystem gehen bei Spin-downs, Neustarts und Deploys verloren. Während Controller und Zuschaueransicht geöffnet sind, pollen beide regelmäßig den Server und halten ihn aktiv. Der Spielstand ist trotzdem nicht dauerhaft gesichert.

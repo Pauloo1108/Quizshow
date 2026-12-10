@@ -5,7 +5,10 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 $questionCount = 15;
-$storageDirectory = __DIR__ . DIRECTORY_SEPARATOR . 'data';
+$configuredStorageDirectory = getenv('QUIZSHOW_DATA_DIR');
+$storageDirectory = $configuredStorageDirectory !== false && trim($configuredStorageDirectory) !== ''
+    ? rtrim($configuredStorageDirectory, DIRECTORY_SEPARATOR)
+    : __DIR__ . DIRECTORY_SEPARATOR . 'data';
 $storageFile = $storageDirectory . DIRECTORY_SEPARATOR . 'game-state.json';
 
 function respond(array $payload, int $status = 200): void
