@@ -279,6 +279,7 @@
     answers.replaceChildren();
     question.answers.forEach((answer, index) => {
       const option = createAnswer(letters[index], answer, "show-answer");
+      option.querySelector(".answer-letter").textContent += ":";
       const fieldState = state.fieldStates[state.current][index];
       if (state.selected === index) option.classList.add("is-selected");
       if (fieldState.correct || (state.revealed && index === question.correct)) option.classList.add("is-correct");
