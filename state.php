@@ -20,12 +20,21 @@ function respond(array $payload, int $status = 200): void
 
 function defaultState(int $questionCount): array
 {
+    $fieldStates = [];
+    for ($question = 0; $question < $questionCount; $question++) {
+        $fieldStates[] = [];
+        for ($answer = 0; $answer < 4; $answer++) {
+            $fieldStates[$question][] = ['stadt' => false, 'land' => false, 'correct' => false];
+        }
+    }
+
     return [
         'current' => 0,
         'selected' => null,
         'revealed' => false,
         'answers' => array_fill(0, $questionCount, null),
         'reveals' => array_fill(0, $questionCount, false),
+        'fieldStates' => $fieldStates,
     ];
 }
 
@@ -45,7 +54,10 @@ function validState($state, int $questionCount): bool
         count($state['answers']) !== $questionCount ||
         !isset($state['reveals']) ||
         !is_array($state['reveals']) ||
-        count($state['reveals']) !== $questionCount) {
+        count($state['reveals']) !== $questionCount ||
+        !isset($state['fieldStates']) ||
+        !is_array($state['fieldStates']) ||
+        count($state['fieldStates']) !== $questionCount) {
         return false;
     }
 
@@ -57,6 +69,22 @@ function validState($state, int $questionCount): bool
     foreach ($state['reveals'] as $revealed) {
         if (!is_bool($revealed)) {
             return false;
+        }
+    }
+    foreach ($state['fieldStates'] as $fields) {
+        if (!is_array($fields) || count($fields) !== 4) {
+            return false;
+        }
+        foreach ($fields as $field) {
+            if (!is_array($field) ||
+                !array_key_exists('stadt', $field) ||
+                !is_bool($field['stadt']) ||
+                !array_key_exists('land', $field) ||
+                !is_bool($field['land']) ||
+                !array_key_exists('correct', $field) ||
+                !is_bool($field['correct'])) {
+                return false;
+            }
         }
     }
     return true;
@@ -76,7 +104,13 @@ function readRecord($handle, int $questionCount): array
         !is_int($record['revision']) ||
         $record['revision'] < 0 ||
         !isset($record['state']) ||
-        !validState($record['state'], $questionCount)) {
+        !is_array($record['state'])) {
+        respond(['error' => 'Der gespeicherte Spielstand ist ungültig.'], 500);
+    }
+    if (!array_key_exists('fieldStates', $record['state'])) {
+        $record['state']['fieldStates'] = defaultState($questionCount)['fieldStates'];
+    }
+    if (!validState($record['state'], $questionCount)) {
         respond(['error' => 'Der gespeicherte Spielstand ist ungültig.'], 500);
     }
     return $record;

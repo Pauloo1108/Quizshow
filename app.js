@@ -31,8 +31,32 @@
   let serverAvailable = null;
   let pendingServerWrites = Promise.resolve();
 
+  function defaultFieldStates() {
+    return Array.from({ length: questions.length }, () =>
+      Array.from({ length: 4 }, () => ({ stadt: false, land: false, correct: false }))
+    );
+  }
+
+  function hasValidFieldStates(value) {
+    return Array.isArray(value) &&
+      value.length === questions.length &&
+      value.every(fields => Array.isArray(fields) &&
+        fields.length === 4 &&
+        fields.every(field => field &&
+          typeof field.stadt === "boolean" &&
+          typeof field.land === "boolean" &&
+          typeof field.correct === "boolean"));
+  }
+
   function defaultState() {
-    return { current: 0, selected: null, revealed: false, answers: Array(questions.length).fill(null), reveals: Array(questions.length).fill(false) };
+    return {
+      current: 0,
+      selected: null,
+      revealed: false,
+      answers: Array(questions.length).fill(null),
+      reveals: Array(questions.length).fill(false),
+      fieldStates: defaultFieldStates()
+    };
   }
 
   function readState() {
@@ -44,7 +68,8 @@
           selected: Number.isInteger(saved.selected) && saved.selected >= 0 && saved.selected < 4 ? saved.selected : null,
           revealed: Boolean(saved.revealed),
           answers: Array.isArray(saved.answers) && saved.answers.length === questions.length ? saved.answers : Array(questions.length).fill(null),
-          reveals: Array.isArray(saved.reveals) && saved.reveals.length === questions.length ? saved.reveals : Array(questions.length).fill(false)
+          reveals: Array.isArray(saved.reveals) && saved.reveals.length === questions.length ? saved.reveals : Array(questions.length).fill(false),
+          fieldStates: hasValidFieldStates(saved.fieldStates) ? saved.fieldStates : defaultFieldStates()
         };
       }
     } catch (error) {
@@ -85,7 +110,8 @@
       Array.isArray(value.answers) && value.answers.length === questions.length &&
       value.answers.every(answer => answer === null || (Number.isInteger(answer) && answer >= 0 && answer < 4)) &&
       Array.isArray(value.reveals) && value.reveals.length === questions.length &&
-      value.reveals.every(revealed => typeof revealed === "boolean");
+      value.reveals.every(revealed => typeof revealed === "boolean") &&
+      hasValidFieldStates(value.fieldStates);
   }
 
   async function requestServerState(method, body) {
@@ -124,6 +150,7 @@
       const record = await requestServerState("GET");
       setServerStatus(true, "Live-Synchronisierung aktiv");
       if (record.revision < serverRevision) return;
+      if (record.revision === serverRevision) return;
       serverRevision = record.revision;
       if (record.initialized === false && page === "controller") {
         queueServerWrite(JSON.parse(JSON.stringify(state)));
@@ -191,11 +218,14 @@
     answers.replaceChildren();
     question.answers.forEach((answer, index) => {
       const option = createAnswer(letters[index], answer, "answer-option");
+      const fieldState = state.fieldStates[state.current][index];
+      const answerControl = document.createElement("div");
+      answerControl.className = "answer-control";
       option.setAttribute("role", "button");
       option.setAttribute("tabindex", "0");
       option.setAttribute("aria-pressed", String(state.selected === index));
       if (state.selected === index) option.classList.add("is-selected");
-      if (state.revealed && index === question.correct) option.classList.add("is-correct");
+      if (fieldState.correct || (state.revealed && index === question.correct)) option.classList.add("is-correct");
       if (state.revealed && state.selected === index && index !== question.correct) option.classList.add("is-wrong");
       option.addEventListener("click", () => selectAnswer(index));
       option.addEventListener("keydown", event => {
@@ -204,7 +234,29 @@
           selectAnswer(index);
         }
       });
-      answers.append(option);
+
+      const controls = document.createElement("div");
+      controls.className = "answer-state-toggles";
+      [
+        ["stadt", "Stadt"],
+        ["land", "Land"],
+        ["correct", "Richtig"]
+      ].forEach(([key, label]) => {
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "answer-state-toggle answer-state-toggle-" + key + (fieldState[key] ? " is-active" : "");
+        toggle.textContent = label;
+        toggle.setAttribute("aria-pressed", String(fieldState[key]));
+        toggle.setAttribute("aria-label", label + " für Antwort " + letters[index]);
+        toggle.addEventListener("click", () => {
+          state.fieldStates[state.current][index][key] = !state.fieldStates[state.current][index][key];
+          publish();
+        });
+        controls.append(toggle);
+      });
+
+      answerControl.append(option, controls);
+      answers.append(answerControl);
     });
 
     const status = document.getElementById("answer-status");
@@ -239,31 +291,52 @@
 
   function renderDisplay() {
     const question = questions[state.current];
-    document.getElementById("show-progress").innerHTML = "FRAGE " + (state.current + 1) + " <span>／</span> " + questions.length;
-    document.getElementById("show-prize").textContent = prizes[state.current];
-    document.getElementById("show-category").textContent = question.category.toLocaleUpperCase("de");
     document.getElementById("show-question-text").textContent = question.text;
 
     const answers = document.getElementById("show-answers");
     answers.replaceChildren();
     question.answers.forEach((answer, index) => {
       const option = createAnswer(letters[index], answer, "show-answer");
+      const fieldState = state.fieldStates[state.current][index];
       if (state.selected === index) option.classList.add("is-selected");
-      if (state.revealed && index === question.correct) option.classList.add("is-correct");
+      if (fieldState.correct || (state.revealed && index === question.correct)) option.classList.add("is-correct");
       if (state.revealed && state.selected === index && index !== question.correct) option.classList.add("is-wrong");
+      option.dataset.side = index % 2 === 0 ? "left" : "right";
+
+      const icons = document.createElement("span");
+      icons.className = "answer-icons";
+      icons.setAttribute("aria-label", "Antwortstatus");
+      if (fieldState.stadt) appendStatusIcon(icons, "Stadt", "Stadt.json");
+      if (fieldState.land) appendStatusIcon(icons, "Land", "Land.json");
+      option.append(icons);
       answers.append(option);
     });
-    const message = document.getElementById("show-message");
-    if (state.revealed) {
-      message.textContent = state.selected === null
-        ? "Die richtige Antwort ist " + letters[question.correct] + " – " + question.answers[question.correct] + "."
-        : (state.selected === question.correct ? "Richtig beantwortet! " : "Das war leider nicht richtig. ") + "Die richtige Antwort ist " + letters[question.correct] + " – " + question.answers[question.correct] + ".";
-    } else if (state.selected !== null) {
-      message.textContent = "Antwort " + letters[state.selected] + " wurde ausgewählt.";
-    } else {
-      message.textContent = "Die Kandidatin oder der Kandidat überlegt …";
+  }
+
+  function appendStatusIcon(container, label, path) {
+    const icon = document.createElement("span");
+    icon.className = "answer-status-icon answer-status-icon-" + label.toLocaleLowerCase("de");
+    icon.setAttribute("role", "img");
+    icon.setAttribute("aria-label", label + " hat eingeloggt");
+    container.append(icon);
+
+    if (!window.lottie) {
+      console.error("Der lokale Lottie-Renderer konnte nicht geladen werden.");
+      return;
     }
-    renderLadder("show-ladder");
+    const animation = window.lottie.loadAnimation({
+      container: icon,
+      renderer: "svg",
+      loop: false,
+      autoplay: true,
+      path: path
+    });
+    // The supplied icons occupy different positions on their 1134x842 canvases.
+    const crop = label === "Stadt" ? [57, 132] : [535, 132];
+    animation.addEventListener("DOMLoaded", () => {
+      const svg = icon.querySelector("svg");
+      if (svg) svg.setAttribute("viewBox", crop[0] + " " + crop[1] + " 500 500");
+    });
   }
 
   function render() {
@@ -310,6 +383,7 @@
     document.getElementById("reveal-answer").addEventListener("click", () => {
       state.revealed = true;
       state.reveals[state.current] = true;
+      state.fieldStates[state.current][questions[state.current].correct].correct = true;
       publish();
     });
     document.getElementById("reset-game").addEventListener("click", () => {
