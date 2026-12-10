@@ -24,6 +24,8 @@ Zum Prüfen der Serververbindung muss `https://<service-name>.onrender.com/state
 
 ## Zuschauerdesign und Antwortstatus
 
+Für Quiz und Controller wird die lokal eingebundene variable Rubik-Schrift aus `assets/fonts/` verwendet.
+
 Die Zuschaueransicht (`display.html`) ist ein transparentes 16:9-Overlay für OBS. Sie zeigt dauerhaft die aktuelle Frage und vier Antwortfelder. Im Controller kann für jede Antwort unabhängig **Stadt**, **Land** und **Richtig** ein- und ausgeschaltet werden; die drei Status können gleichzeitig aktiv sein und werden über `state.php` synchronisiert. Die passenden Stadt- und Land-Animationen werden lokal aus `Stadt.json` und `Land.json` mit dem gebündelten Lottie-Renderer angezeigt. **Richtig** färbt das Antwortfeld grün.
 
 Die gelieferten Feld-JSON-Dateien liegen zur Referenz unter `Felder/`. Sie verweisen auf PNG-Bilddateien, die im bereitgestellten Archiv nicht enthalten waren; Frage und Antwortfelder werden deshalb direkt als HTML/CSS dargestellt. `Layout.png` ist die Designreferenz.
