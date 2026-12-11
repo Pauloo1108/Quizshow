@@ -29,6 +29,7 @@
   let serverReadInProgress = false;
   let serverAvailable = null;
   let pendingServerWrites = Promise.resolve();
+  const statusIconAnimations = new WeakMap();
 
   function defaultFieldStates() {
     return Array.from({ length: questions.length }, () =>
@@ -273,24 +274,71 @@
 
   function renderDisplay() {
     const question = questions[state.current];
-    document.getElementById("show-question-text").textContent = question.text;
+    const questionText = document.getElementById("show-question-text");
+    if (questionText.textContent !== question.text) questionText.textContent = question.text;
 
     const answers = document.getElementById("show-answers");
-    answers.replaceChildren();
-    question.answers.forEach((answer, index) => {
-      const option = createAnswer(letters[index], answer, "show-answer");
-      const fieldState = state.fieldStates[state.current][index];
-      if (state.revealed && index === question.correct) option.classList.add("is-correct");
-      option.dataset.side = index % 2 === 0 ? "left" : "right";
+    if (answers.dataset.questionIndex !== String(state.current) || answers.children.length !== question.answers.length) {
+      answers.querySelectorAll(".answer-status-icon").forEach(icon => {
+        const animation = statusIconAnimations.get(icon);
+        if (animation) animation.destroy();
+        statusIconAnimations.delete(icon);
+      });
+      answers.replaceChildren();
+      answers.dataset.questionIndex = String(state.current);
+      question.answers.forEach((answer, index) => {
+        const option = createAnswer(letters[index], answer, "show-answer");
+        option.dataset.side = index % 2 === 0 ? "left" : "right";
 
-      const icons = document.createElement("span");
-      icons.className = "answer-icons";
-      icons.setAttribute("aria-label", "Antwortstatus");
-      if (fieldState.stadt) appendStatusIcon(icons, "Stadt", "Stadt.json");
-      if (fieldState.land) appendStatusIcon(icons, "Land", "Land.json");
-      option.append(icons);
-      answers.append(option);
+        const icons = document.createElement("span");
+        icons.className = "answer-icons";
+        icons.setAttribute("aria-label", "Antwortstatus");
+        option.append(icons);
+        answers.append(option);
+      });
+    }
+
+    question.answers.forEach((_, index) => {
+      const option = answers.children[index];
+      const fieldState = state.fieldStates[state.current][index];
+      option.classList.toggle("is-correct", state.revealed && index === question.correct);
+      const icons = option.querySelector(".answer-icons");
+      updateStatusIcon(icons, "Stadt", "Stadt.json", fieldState.stadt);
+      updateStatusIcon(icons, "Land", "Land.json", fieldState.land);
     });
+  }
+
+  function updateStatusIcon(container, label, path, active) {
+    const className = "answer-status-icon-" + label.toLocaleLowerCase("de");
+    let icon = container.querySelector("." + className);
+    if (!active && !icon) return;
+
+    if (!icon) {
+      icon = appendStatusIcon(container, label, path);
+      icon.dataset.active = "true";
+      // Flush the hidden scale so the first class change transitions from zero.
+      void icon.offsetWidth;
+      icon.classList.add("is-active");
+      icon.removeAttribute("aria-hidden");
+      const animation = statusIconAnimations.get(icon);
+      if (animation) animation.play();
+      return;
+    }
+
+    const wasActive = icon.dataset.active === "true";
+    if (wasActive === active) return;
+    icon.dataset.active = String(active);
+    if (active) {
+      icon.classList.add("is-active");
+      icon.removeAttribute("aria-hidden");
+      const animation = statusIconAnimations.get(icon);
+      if (animation) animation.play();
+    } else {
+      icon.classList.remove("is-active");
+      icon.setAttribute("aria-hidden", "true");
+      const animation = statusIconAnimations.get(icon);
+      if (animation) animation.pause();
+    }
   }
 
   function appendStatusIcon(container, label, path) {
@@ -298,25 +346,28 @@
     icon.className = "answer-status-icon answer-status-icon-" + label.toLocaleLowerCase("de");
     icon.setAttribute("role", "img");
     icon.setAttribute("aria-label", label + " hat eingeloggt");
+    icon.setAttribute("aria-hidden", "true");
     container.append(icon);
 
     if (!window.lottie) {
       console.error("Der lokale Lottie-Renderer konnte nicht geladen werden.");
-      return;
+      return icon;
     }
     const animation = window.lottie.loadAnimation({
       container: icon,
       renderer: "svg",
       loop: false,
-      autoplay: true,
+      autoplay: false,
       path: path
     });
+    statusIconAnimations.set(icon, animation);
     // The supplied icons occupy different positions on their 1134x842 canvases.
     const crop = label === "Stadt" ? [57, 132] : [535, 132];
     animation.addEventListener("DOMLoaded", () => {
       const svg = icon.querySelector("svg");
       if (svg) svg.setAttribute("viewBox", crop[0] + " " + crop[1] + " 500 500");
     });
+    return icon;
   }
 
   function render() {
