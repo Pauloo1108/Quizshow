@@ -280,7 +280,6 @@
     question.answers.forEach((answer, index) => {
       const option = createAnswer(letters[index], answer, "show-answer");
       const fieldState = state.fieldStates[state.current][index];
-      option.dataset.statusIcons = String(Number(fieldState.stadt) + Number(fieldState.land));
       if (state.revealed && index === question.correct) option.classList.add("is-correct");
       option.dataset.side = index % 2 === 0 ? "left" : "right";
 
