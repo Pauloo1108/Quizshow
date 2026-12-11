@@ -14,10 +14,9 @@
     <div class="show-board">
       <section class="show-question" aria-live="polite">
         <p id="show-question-text"></p>
-        <canvas class="question-stripe-animation" id="question-stripe-canvas" width="108" height="192" aria-hidden="true"></canvas>
-        <video class="question-stripe-source" id="question-stripe-source" autoplay muted loop playsinline preload="auto" aria-hidden="true" hidden>
-          <source src="assets/animations/Balken_1.mp4" type="video/mp4">
-        </video>
+        <div class="question-stripe-animation" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
       </section>
       <section class="show-answers" id="show-answers" aria-label="Antwortmöglichkeiten"></section>
     </div>

@@ -12,8 +12,6 @@ Das Projekt ist eine PHP-Webanwendung. Auf Render wird sie deshalb als Docker-We
 6. Deploy starten. Die automatische Bereitstellung bei neuen Commits kann aktiviert bleiben.
 
 Es ist keine zusätzliche Umgebungsvariable nötig. Das Dockerfile verwendet `PORT` von Render und speichert den Spielstand temporär unter `/tmp/quizshow-data`.
-Der Docker-Build prüft, dass die Balkenanimation im Image enthalten ist.
-
 Nach dem Deploy dieselbe Render-Adresse für beide Ansichten verwenden:
 
 - Controller: `https://<service-name>.onrender.com/controller.html`
@@ -27,6 +25,6 @@ Zum Prüfen der Serververbindung muss `https://<service-name>.onrender.com/state
 
 Für Quiz und Controller wird die lokal eingebundene variable Rubik-Schrift aus `assets/fonts/` verwendet.
 
-Die Zuschaueransicht (`display.html`) ist ein transparentes, fest auf 1920×1080 Pixel ausgelegtes Overlay für OBS. Sie zeigt dauerhaft die aktuelle Frage und vier Antwortfelder. Im Controller kann für jede Antwort unabhängig **Stadt**, **Land** und **Richtig** ein- und ausgeschaltet werden; die drei Status können gleichzeitig aktiv sein und werden über `state.php` synchronisiert. Die passenden Stadt- und Land-Animationen werden lokal aus `Stadt.json` und `Land.json` mit dem gebündelten Lottie-Renderer angezeigt. Die Balkenanimation über der Fragebox wird lokal aus `assets/animations/Balken_1.mp4` geladen; ein kleines Canvas entfernt den schwarzen Videohintergrund für das transparente OBS-Overlay. **Richtig** färbt das Antwortfeld grün.
+Die Zuschaueransicht (`display.html`) ist ein transparentes, fest auf 1920×1080 Pixel ausgelegtes Overlay für OBS. Sie zeigt dauerhaft die aktuelle Frage und vier Antwortfelder. Im Controller kann für jede Antwort unabhängig **Stadt**, **Land** und **Richtig** ein- und ausgeschaltet werden; die drei Status können gleichzeitig aktiv sein und werden über `state.php` synchronisiert. Die passenden Stadt- und Land-Animationen werden lokal aus `Stadt.json` und `Land.json` mit dem gebündelten Lottie-Renderer angezeigt. Die Streifenanimation über der Fragebox wird direkt mit CSS-Keyframes erzeugt und benötigt keine Videodatei. **Richtig** färbt das Antwortfeld grün.
 
 Die gelieferten Feld-JSON-Dateien liegen zur Referenz unter `Felder/`. Sie verweisen auf PNG-Bilddateien, die im bereitgestellten Archiv nicht enthalten waren; Frage und Antwortfelder werden deshalb direkt als HTML/CSS dargestellt. `Layout.png` ist die Designreferenz.
