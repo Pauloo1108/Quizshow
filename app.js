@@ -301,6 +301,9 @@
     question.answers.forEach((_, index) => {
       const option = answers.children[index];
       const fieldState = state.fieldStates[state.current][index];
+      const letter = option.querySelector(".answer-letter");
+      letter.classList.toggle("is-city-logged", fieldState.stadt);
+      letter.classList.toggle("is-land-logged", fieldState.land);
       option.classList.toggle("is-correct", state.revealed && index === question.correct);
       const icons = option.querySelector(".answer-icons");
       updateStatusIcon(icons, "Stadt", "Stadt.json", fieldState.stadt);
