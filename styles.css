@@ -365,11 +365,11 @@ button { color: inherit; }
   line-height: 1.15;
   text-align: left;
 }
-.show-answer .answer-letter.is-city-logged { color: rgb(137, 162, 62); }
-.show-answer .answer-letter.is-land-logged { color: rgb(240, 184, 76); }
+.show-answer .answer-letter.is-city-logged { color: #819c1a; }
+.show-answer .answer-letter.is-land-logged { color: #fbb100; }
 .show-answer .answer-letter.is-city-logged.is-land-logged {
   color: transparent;
-  background: linear-gradient(90deg, rgb(137, 162, 62) 50%, rgb(240, 184, 76) 50%);
+  background: linear-gradient(90deg, #819c1a 50%, #fbb100 50%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
