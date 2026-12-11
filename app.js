@@ -281,6 +281,7 @@
       const option = createAnswer(letters[index], answer, "show-answer");
       option.querySelector(".answer-letter").textContent += ":";
       const fieldState = state.fieldStates[state.current][index];
+      option.dataset.statusIcons = String(Number(fieldState.stadt) + Number(fieldState.land));
       if (state.selected === index) option.classList.add("is-selected");
       if (fieldState.correct || (state.revealed && index === question.correct)) option.classList.add("is-correct");
       if (state.revealed && state.selected === index && index !== question.correct) option.classList.add("is-wrong");
@@ -320,6 +321,48 @@
       const svg = icon.querySelector("svg");
       if (svg) svg.setAttribute("viewBox", crop[0] + " " + crop[1] + " 500 500");
     });
+  }
+
+  function startQuestionStripeAnimation() {
+    const video = document.getElementById("question-stripe-source");
+    const canvas = document.getElementById("question-stripe-canvas");
+    if (!video || !canvas) return;
+
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) {
+      console.error("Die Balkenanimation kann nicht gezeichnet werden, da Canvas nicht verfügbar ist.");
+      return;
+    }
+
+    video.addEventListener("error", () => {
+      console.error("Die Balkenanimation konnte nicht geladen werden.", video.error);
+    });
+    video.play().catch(error => {
+      console.error("Die Balkenanimation konnte nicht gestartet werden.", error);
+    });
+
+    function renderFrame() {
+      if (video.readyState >= 2 && video.videoWidth > 0) {
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const frame = context.getImageData(0, 0, canvas.width, canvas.height);
+        const pixels = frame.data;
+        for (let index = 0; index < pixels.length; index += 4) {
+          const brightness = Math.max(pixels[index], pixels[index + 1], pixels[index + 2]);
+          if (brightness <= 8) {
+            pixels[index + 3] = 0;
+          } else {
+            pixels[index] = 255;
+            pixels[index + 1] = 255;
+            pixels[index + 2] = 255;
+            pixels[index + 3] = brightness;
+          }
+        }
+        context.putImageData(frame, 0, 0);
+      }
+      window.requestAnimationFrame(renderFrame);
+    }
+
+    window.requestAnimationFrame(renderFrame);
   }
 
   function render() {
@@ -377,6 +420,7 @@
   }
 
   render();
+  if (page === "display") startQuestionStripeAnimation();
   synchronizeFromServer();
   window.setInterval(synchronizeFromServer, 750);
 }());
