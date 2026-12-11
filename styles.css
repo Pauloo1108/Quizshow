@@ -259,22 +259,14 @@ button { color: inherit; }
   transform: translate(50%, -50%) skewX(-12deg);
   pointer-events: none;
 }
-.question-stripe-source {
-  position: fixed;
-  top: 0;
-  left: -1000px;
-  width: 108px;
-  height: 192px;
-  opacity: 0;
-  pointer-events: none;
-}
+.question-stripe-source { display: none; }
 .show-question p {
   position: relative;
   z-index: 2;
   max-width: 100%;
   margin: 0;
   color: #231f1b;
-  font: 500 50px/1 "Rubik", sans-serif;
+  font: 500 clamp(24px, 2.6041667vw, 50px)/1 "Rubik", sans-serif;
 }
 .show-answers {
   position: absolute;
@@ -326,14 +318,14 @@ button { color: inherit; }
   border: 0;
   border-radius: 0;
   color: #fff;
-  font-size: 50px;
+  font-size: clamp(24px, 2.6041667vw, 50px);
   font-weight: 700;
 }
 .show-answer .answer-option-text {
   position: relative;
   z-index: 2;
   color: #fff;
-  font-size: 50px;
+  font-size: clamp(24px, 2.6041667vw, 50px);
   font-weight: 400;
   line-height: 1.15;
   text-align: left;
