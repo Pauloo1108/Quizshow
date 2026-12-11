@@ -318,7 +318,7 @@ button { color: inherit; }
 }
 .show-answer {
   --answer-status-icon-size: 110px;
-  --answer-status-icon-overlap: -11px;
+  --answer-status-icon-overlap: -37.3px;
   position: relative;
   min-height: 0;
   display: flex;
@@ -399,7 +399,7 @@ button { color: inherit; }
 @media (max-width: 680px) {
   .show-question p { font-size: clamp(11px, 3.2vw, 20px); }
   .show-answer { padding: 0 8%; }
-  .show-answer { --answer-status-icon-size: 50px; --answer-status-icon-overlap: -5px; }
+  .show-answer { --answer-status-icon-size: 50px; --answer-status-icon-overlap: -17px; }
   .show-answer .answer-letter { font-size: clamp(9px, 2vw, 14px); }
   .show-answer .answer-option-text { font-size: clamp(10px, 2.6vw, 16px); }
 }
